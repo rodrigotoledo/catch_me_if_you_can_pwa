@@ -1,24 +1,7 @@
-# README
+# Catch Me If You Can
 
-This README would normally document whatever steps are necessary to get the
-application up and running.
+Sistema de monitoramento em tempo real para identificação de pessoas foragidas.
 
-Things you may want to cover:
+O projeto combina uma arquitetura distribuída e orientada a eventos com processamento de imagens em alta escala, fornecendo uma plataforma web para exibição de alertas, gerenciamento e acompanhamento operacional.
 
-* Ruby version
-
-* System dependencies
-
-* Configuration
-
-* Database creation
-
-* Database initialization
-
-* How to run the test suite
-
-* Services (job queues, cache servers, search engines, etc.)
-
-* Deployment instructions
-
-* ...
+A interface principal é implementada em Ruby on Rails com suporte a Progressive Web App, enquanto o núcleo do processamento foi projetado para lidar com grandes volumes de dados e eventos de forma eficiente.
