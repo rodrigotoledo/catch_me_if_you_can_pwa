@@ -26,6 +26,12 @@
           params: { message: "Simulated alert #{Time.current.strftime('%H:%M:%S')}" },
           class: "rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50" %>
 
+    <%= button_to "Turbo Stream message",
+          dashboard_turbo_message_path,
+          method: :post,
+          params: { message: "Server-rendered at #{Time.current.strftime('%H:%M:%S')}" },
+          class: "rounded-lg bg-amber-600 px-4 py-2.5 text-sm font-medium text-white hover:bg-amber-500" %>
+
     <%= button_to "Send 10,000 custom pings",
           dashboard_stress_ping_path,
           method: :post,
@@ -84,8 +90,9 @@
         Connecting…
       </span>
     </div>
-
+    <%=turbo_stream_from "notifications_turbo_stream"%>
     <ul
+      id="dashboard-list"
       data-dashboard-target="list"
       class="divide-y divide-gray-100 min-h-[8rem] px-5 py-2"
     >

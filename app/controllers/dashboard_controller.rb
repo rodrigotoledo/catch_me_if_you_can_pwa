@@ -18,4 +18,9 @@ class DashboardController < ApplicationController
     StressBroadcastJob.perform_later(10_000)
     head :ok
   end
+
+  def turbo_message
+    TurboMessageService.broadcast(params[:message])
+    head :ok
+  end
 end

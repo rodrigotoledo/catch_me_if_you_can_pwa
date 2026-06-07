@@ -2,10 +2,6 @@ import { Controller } from "@hotwired/stimulus"
 
 export default class extends Controller {
   static targets = ["list", "empty", "badge", "stressButton"]
-  static values = {
-    stressPingUrl: String,
-    pingUrl: String
-  }
 
   static STRESS_COUNT = 10_000
 
@@ -29,25 +25,6 @@ export default class extends Controller {
     this.setBadge("rejected", "Subscription rejected", "red")
   }
 
-  async stressPing(event) {
-    event.preventDefault()
-    if (this.stressTestActive) return
-
-    this.startStressTest()
-
-    try {
-      const response = await fetch(this.stressPingUrlValue, {
-        method: "POST",
-        headers: this.requestHeaders()
-      })
-
-      if (!response.ok) throw new Error(`HTTP ${response.status}`)
-    } catch (error) {
-      this.stressTestActive = false
-      this.setBadge("rejected", `Failed: ${error.message}`, "red")
-      this.toggleStressButton(false)
-    }
-  }
 
   startStressTest() {
     this.stressTestActive = true
@@ -67,10 +44,16 @@ export default class extends Controller {
     this.emptyTarget?.remove()
     const item = document.createElement("li")
     item.className = "py-3 text-sm border-t border-gray-100"
-    item.innerHTML = `
-      <p class="font-medium text-gray-900">Stress test complete</p>
-      <p class="mt-1 text-gray-600">${this.receivedCount} messages in ${elapsedMs}ms (~${rate}/s)</p>
-    `
+
+    const title = document.createElement("p")
+    title.className = "font-medium text-gray-900"
+    title.textContent = "Stress test complete"
+
+    const message = document.createElement("p")
+    message.className = "mt-1 text-gray-600"
+    message.textContent = `${this.receivedCount} messages in ${elapsedMs}ms (~${rate}/s)`
+
+    item.append(title, message)
     this.listTarget.prepend(item)
   }
 
@@ -105,24 +88,20 @@ export default class extends Controller {
     const text = data.message || JSON.stringify(data)
     const value = data.value != null ? ` · #${data.value}` : ""
 
-    item.innerHTML = `
-      <span class="font-mono text-xs text-gray-400">${time}</span>
-      <p class="mt-0.5 text-gray-900">${this.escapeHtml(text)}${this.escapeHtml(value)}</p>
-    `
+    const timeSpan = document.createElement("span")
+    timeSpan.className = "font-mono text-xs text-gray-400"
+    timeSpan.textContent = time
 
+    const messageP = document.createElement("p")
+    messageP.className = "mt-0.5 text-gray-900"
+    messageP.textContent = text + value
+
+    item.append(timeSpan, messageP)
     this.listTarget.prepend(item)
   }
 
   toggleStressButton(disabled) {
     if (this.hasStressButtonTarget) this.stressButtonTarget.disabled = disabled
-  }
-
-  requestHeaders() {
-    const token = document.querySelector('meta[name="csrf-token"]')?.content
-    return {
-      "X-CSRF-Token": token,
-      Accept: "application/json"
-    }
   }
 
   setBadge(_state, label, color) {
@@ -138,11 +117,4 @@ export default class extends Controller {
     this.badgeTarget.classList.add(...(colors[color] || colors.amber))
   }
 
-  escapeHtml(text) {
-    return String(text)
-      .replace(/&/g, "&amp;")
-      .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;")
-  }
 }

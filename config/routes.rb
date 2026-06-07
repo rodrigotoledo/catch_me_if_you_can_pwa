@@ -11,5 +11,6 @@ Rails.application.routes.draw do
 
   root "dashboard#index"
   post "dashboard/ping", to: "dashboard#ping", as: :dashboard_ping
+  post "dashboard/turbo_message", to: "dashboard#turbo_message", as: :dashboard_turbo_message
   post "dashboard/stress_ping", to: "dashboard#stress_ping", as: :dashboard_stress_ping
 end

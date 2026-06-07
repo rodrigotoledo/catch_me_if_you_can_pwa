@@ -1,0 +1,5 @@
+<li class="py-3 text-sm border-t border-amber-100">
+  <span class="font-mono text-xs text-amber-600"><%= message[:source] %></span>
+  <p class="mt-0.5 text-amber-900"><%= message[:message] %></p>
+  <p class="mt-0.5 text-xs text-amber-700"><%= Time.iso8601(message[:at]).strftime("%H:%M:%S") %></p>
+</li>
