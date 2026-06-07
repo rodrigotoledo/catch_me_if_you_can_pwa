@@ -38,5 +38,11 @@ module CatchMeIfYouCanPwa
 
     # Don't generate system test files.
     config.generators.system_tests = nil
+    config.generators.test_framework :rspec
+
+    # Turbo Streams — em test usa segredo fixo (sem Redis/AnyCable)
+    unless Rails.env.test?
+      config.turbo.signed_stream_verifier_key = AnyCable.config.secret
+    end
   end
 end

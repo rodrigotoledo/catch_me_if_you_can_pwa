@@ -1,0 +1,88 @@
+# App layer — requer infra na raiz (cmiyc_network). Ver ../DOCKER.md
+
+x-rails-env: &rails-env
+  RAILS_ENV: development
+  BUNDLE_WITHOUT: ""
+  BUNDLE_DEPLOYMENT: "0"
+  DATABASE_HOST: postgres
+  DATABASE_NAME: ${POSTGRES_DB:-cmiyc_development}
+  DATABASE_USER: ${POSTGRES_USER:-cmiyc}
+  DATABASE_PASSWORD: ${POSTGRES_PASSWORD:-password}
+  REDIS_URL: redis://redis:6379/1
+  KAFKA_BROKERS: kafka:29092
+  ANYCABLE_URL: ${ANYCABLE_URL:-ws://localhost:3334/cable}
+  ANYCABLE_SECRET: ${ANYCABLE_SECRET:-anycable-local-secret}
+
+x-rails-service: &rails-service
+  build:
+    context: .
+    target: development
+  entrypoint: []
+  working_dir: /rails
+  env_file:
+    - path: .env
+      required: false
+  volumes:
+    - .:/rails
+    - bundle_cache:/usr/local/bundle
+  environment:
+    <<: *rails-env
+  networks:
+    - cmiyc_network
+
+services:
+  web:
+    <<: *rails-service
+    command: >
+      bash -c "
+        bundle install &&
+        rm -f tmp/pids/server.pid &&
+        bundle exec rails tailwindcss:build &&
+        exec bundle exec foreman start -m web=1,css=1,sidekiq=1 -f Procfile.dev
+      "
+    ports:
+      - "3000:3000"
+    stdin_open: true
+    tty: true
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:3000/up >/dev/null || exit 1"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 180s
+
+  anycable-rpc:
+    <<: *rails-service
+    command: >
+      bash -c "
+        bundle install &&
+        exec bundle exec foreman start -m rpc=1 -f Procfile.dev
+      "
+    depends_on:
+      web:
+        condition: service_healthy
+    networks:
+      cmiyc_network:
+        aliases:
+          - anycable-rpc
+
+  sidekiq:
+    <<: *rails-service
+    command: >
+      bash -c "
+        bundle install &&
+        exec bundle exec sidekiq -c 5
+      "
+    depends_on:
+      web:
+        condition: service_healthy
+    networks:
+      - cmiyc_network
+
+networks:
+  cmiyc_network:
+    external: true
+    name: cmiyc_network
+
+volumes:
+  bundle_cache:

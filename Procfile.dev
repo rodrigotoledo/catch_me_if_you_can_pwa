@@ -1,2 +1,6 @@
-web: bin/rails server
+# Docker: foreman -m web=1,css=1,sidekiq=1 (serviço web) | foreman -m rpc=1 (anycable-rpc)
+# Local: bin/dev sobe web + css + rpc + sidekiq (WS anycable-go na infra raiz)
+web: bin/rails server -b 0.0.0.0 -p ${PORT:-3000}
 css: bin/rails tailwindcss:watch
+rpc: bundle exec anycable --rpc-host=0.0.0.0:50051
+sidekiq: bundle exec sidekiq -c 5

@@ -1,0 +1,103 @@
+<% content_for :title, "Dashboard" %>
+
+<div class="w-full max-w-2xl mx-auto space-y-8">
+  <header>
+    <h1 class="text-3xl font-bold tracking-tight">Dashboard</h1>
+    <p class="mt-2 text-gray-600">
+      WebSocket demo via AnyCable + Stimulus (<code class="text-sm bg-gray-100 px-1 rounded">NotificationsChannel</code>).
+    </p>
+  </header>
+
+  <% if notice.present? %>
+    <p class="rounded-lg bg-green-50 border border-green-200 px-4 py-3 text-green-800 text-sm">
+      <%= notice %>
+    </p>
+  <% end %>
+
+  <div class="flex flex-wrap items-center gap-3">
+    <%= button_to "Send ping",
+          dashboard_ping_path,
+          method: :post,
+          class: "rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-medium text-white hover:bg-indigo-500" %>
+
+    <%= button_to "Custom message ping",
+          dashboard_ping_path,
+          method: :post,
+          params: { message: "Simulated alert #{Time.current.strftime('%H:%M:%S')}" },
+          class: "rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50" %>
+
+    <%= button_to "Send 10,000 custom pings",
+          dashboard_stress_ping_path,
+          method: :post,
+          class: "rounded-lg bg-rose-600 px-4 py-2.5 text-sm font-medium text-white hover:bg-rose-500" %>
+  </div>
+
+  <section
+    data-controller="metrics"
+    class="rounded-xl border border-gray-200 bg-white shadow-sm overflow-hidden"
+  >
+    <div class="border-b border-gray-200 px-5 py-4">
+      <h2 class="font-semibold">Performance Metrics</h2>
+      <p class="text-sm text-gray-500 mt-0.5">Real-time system usage during stress tests</p>
+    </div>
+
+    <div class="grid grid-cols-3 gap-4 px-5 py-4">
+      <div>
+        <p class="text-xs text-gray-500 uppercase tracking-wide">Messages/sec</p>
+        <p data-metrics-target="throughput" class="mt-1 text-2xl font-bold text-gray-900">0</p>
+      </div>
+      <div>
+        <p class="text-xs text-gray-500 uppercase tracking-wide">Total Received</p>
+        <p data-metrics-target="total" class="mt-1 text-2xl font-bold text-gray-900">0</p>
+      </div>
+      <div>
+        <p class="text-xs text-gray-500 uppercase tracking-wide">Response Time</p>
+        <p data-metrics-target="latency" class="mt-1 text-2xl font-bold text-gray-900">—</p>
+      </div>
+    </div>
+
+    <div class="border-t border-gray-100 px-5 py-3">
+      <p class="text-xs text-gray-500">Last update: <span data-metrics-target="timestamp">—</span></p>
+    </div>
+  </section>
+
+  <section
+    data-controller="cable dashboard"
+    data-dashboard-stress-ping-url-value="<%= dashboard_stress_ping_path %>"
+    data-action="cable:connected->dashboard#setConnected
+                 cable:disconnected->dashboard#setDisconnected
+                 cable:rejected->dashboard#setRejected
+                 cable:message->dashboard#append"
+    class="rounded-xl border border-gray-200 bg-white shadow-sm overflow-hidden"
+  >
+    <div class="border-b border-gray-200 px-5 py-4 flex items-center justify-between gap-4">
+      <div>
+        <h2 class="font-semibold">Live notifications</h2>
+        <p class="text-sm text-gray-500 mt-0.5">
+          Subscribed to <span class="font-mono text-xs">notifications</span>
+        </p>
+      </div>
+      <span
+        data-dashboard-target="badge"
+        class="shrink-0 text-xs font-medium px-2.5 py-1 rounded-full bg-amber-100 text-amber-800"
+      >
+        Connecting…
+      </span>
+    </div>
+
+    <ul
+      data-dashboard-target="list"
+      class="divide-y divide-gray-100 min-h-[8rem] px-5 py-2"
+    >
+      <li data-dashboard-target="empty" class="py-8 text-center text-sm text-gray-400">
+        No messages yet. Click “Send ping” or run the terminal command below.
+      </li>
+    </ul>
+  </section>
+
+  <details class="rounded-lg border border-gray-200 bg-gray-50 px-4 py-3 text-sm text-gray-600">
+    <summary class="cursor-pointer font-medium text-gray-800">Test via terminal</summary>
+    <pre class="mt-3 overflow-x-auto rounded bg-gray-900 text-gray-100 p-3 text-xs"><code>docker compose exec web bundle exec rails runner \
+  "ActionCable.server.broadcast('notifications', { message: 'CLI test', at: Time.current.iso8601(3) })"</code></pre>
+  </details>
+</div>
